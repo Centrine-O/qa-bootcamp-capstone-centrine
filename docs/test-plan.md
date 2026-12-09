@@ -1,31 +1,44 @@
 # Test plan: Toolshop release 2.4, product search, filter and sort
 
-## 1. What is being tested
-Shoppers finding products on the Toolshop site by searching by name, filtering by category and price range, and sorting by name and price. Testing is done on the live site, practicesoftwaretesting.com, and its API, api.practicesoftwaretesting.com, standing in for the release.
+Feature: shoppers find products by searching by name, filtering by category and price range, and sorting by name and price.
 
-## 2. Requirements
-- R1. Search by name: a shopper can type a word and see the products whose name matches it.
-- R2. Filter by category: a shopper can narrow the results to one or more categories.
-- R3. Filter by price range: a shopper can narrow the results to products between a lowest and highest price.
-- R4. Sort by name: a shopper can put the results in alphabetical order.
-- R5. Sort by price: a shopper can put the results in price order.
-- R6. Accurate: the results shown match the search, filters and sort chosen.
-- R7. Quick: results appear fast. (Not defined yet, see A13.)
-- R8. Easy to understand: shoppers can tell what they're seeing. (Not defined yet, see A14.)
+Requirements from the brief:
+- R1. Search by name.
+- R2. Filter by category.
+- R3. Filter by price range.
+- R4. Sort by name.
+- R5. Sort by price.
+- R6. Accurate: results match the search, filters and sort chosen.
+- R7. Quick: not defined yet (see A13).
+- R8. Easy to understand: not defined yet (see A14).
 
-## 3. In scope
-Ranked risks 1 to 9 (see section 6), plus sort by name A to Z and Z to A.
+## 1. Scope
 
-## 4. Out of scope
-- Speed testing: "quick" has no number yet. Response times seen during exploration (about 170 to 250 ms) will be noted, but not tested.
-- Rental and out-of-stock products: low risk, and the expected behaviour for out-of-stock products isn't defined.
-- Logging in, the cart and checkout: not part of this release.
-- Other browsers and phones: CI runs Chromium only.
-- Accessibility: not in the brief, and needs specialist checks.
-- Load and stress testing: the shared live site isn't mine to load-test.
-- The release candidate itself: only the live site can be tested.
+What will be tested:
+- Search by name, including capital letters, part of a name and no matches (R1).
+- Filter by one category, a main category with its subcategories, and two categories (R2).
+- Filter by price range, including the default range and the edges of a range (R3).
+- Sort by name A to Z and Z to A, and by price low to high and high to low, including across pages (R4, R5).
+- Filters and sort combined with each other and with search (R6).
+- Paging: no product skipped or repeated between pages (R6).
+- The "no results" message, checked by hand (R8).
 
-## 5. Assumptions
+This covers ranked risks 1 to 9 (section 4).
+
+## 2. Exclusions
+
+| Not tested | Why |
+|---|---|
+| Speed (risk 10) | "Quick" has no number yet. Response times seen during exploration (about 170 to 250 ms) will be reported, not tested |
+| Rental and out-of-stock products (risk 11) | Low likelihood, and the expected behaviour for out-of-stock products isn't defined |
+| Logging in, cart and checkout | Not part of this release |
+| Other browsers and phones | CI runs Chromium only, and three days isn't enough for cross-browser testing |
+| Accessibility | Not in the brief, and needs specialist checks |
+| Load and stress testing | The live site is shared and isn't mine to load-test |
+| The release candidate itself | Only the live site can be tested. The recommendation rests on it matching the release (A15) |
+
+## 3. Assumptions
+
 Checked against the product owner's answers on Thursday morning.
 
 | # | Assumption | Question |
@@ -40,48 +53,90 @@ Checked against the product owner's answers on Thursday morning.
 | A8 | There are four sort options: name A to Z and Z to A, price low to high and high to low | Q8 |
 | A9 | Products with the same price are ordered by name. Tests only check price order until confirmed | Q9 |
 | A10 | Sort applies across all pages | Q10 |
-| A11 | With no sort chosen, there's no set order | Q11 |
+| A11 | With no sort chosen, there's no set order, so order isn't checked | Q11 |
 | A12 | Rental products are left out. Out-of-stock products show with a label | Q12 |
 | A13 | "Quick" means results within 2 seconds | Q13 |
 | A14 | "Easy to understand" means the search term, result count, active filters and a no-results message are visible | Q14 |
 | A15 | The release candidate behaves the same as the live site | Q15 |
 
-## 6. Risks
-| # | Risk | Likelihood | Impact |
-|---|---|---|---|
-| 1 | The default price range hides products over 100 | High | High |
-| 2 | Sort by price in the wrong order, or directions swapped | Medium | High |
-| 3 | The category filter shows wrong products or misses some | Medium | High |
-| 4 | Search and browsing apply filters differently | High | Medium |
-| 5 | Search misses matching products | Low | High |
-| 6 | The edges of the price range are excluded | Medium | Medium |
-| 7 | Sort only applies to the current page | Medium | Medium |
-| 8 | Paging skips or repeats products | Medium | Medium |
-| 9 | The "no results" message is missing or unclear | Medium | Low |
-| 10 | Results are slow | Low | Medium |
-| 11 | Rental or out-of-stock products shown wrongly | Low | Medium |
+## 4. Risks
 
-## 7. Scenarios
-| ID | Scenario | Steps | Expected result | Source | Risk | Automate? |
-|---|---|---|---|---|---|---|
-| S1 | Browsing with no filter shows every product, whatever the price | Open the home page without touching the slider. Sort Price (High - Low) | The top product is the most expensive in-stock, non-rental product in the catalogue (currently above 100) | A6, R6 | 1 | Yes, API and UI |
-| S2 | Price Low - High sorts cheapest first | Sort by Price (Low - High) | Every price is the same as or higher than the one before | R5, A8 | 2 | Yes, API and UI |
-| S3 | Price High - Low sorts most expensive first | Sort by Price (High - Low) | Every price is the same as or lower than the one before | R5, A8 | 2 | Yes, API |
-| S4 | Name A - Z sorts alphabetically | Sort by Name (A - Z) | Every name comes at or after the one before, ignoring capital letters | R4, A8 | 2 | Yes, API |
-| S5 | One category shows only that category's products | Filter by one subcategory | Every product's category is the chosen one, and the count is above 0 | R2 | 3 | Yes, API |
-| S6 | A main category includes its subcategories | Tick a main category | Products from its subcategories appear | A4 | 3 | Yes, API |
-| S7 | Search ignores capital letters and matches part of a name | Search "hammer", "HAMMER" and "ham" | Every result's name contains the term. "hammer" and "HAMMER" return the same products | R1, A1 | 5 | Yes, API |
-| S8 | The price range applies to search | Search "drill" with a range of 1 to 100 | No product over 100 appears | A7 | 4 | Yes, API |
-| S9 | A product priced exactly at the edge of the range is included | Set the range to a real product's exact price | That product appears | A5 | 6 | Yes, API |
-| S10 | Sort applies across pages | Sort Low - High, compare page 1 and page 2 | The last price on page 1 is the same as or lower than the first price on page 2 | A10 | 7 | Yes, API |
-| S11 | Paging doesn't repeat products | Request page 1 and page 2 | No product appears on both | R6 | 8 | Yes, API |
-| S12 | No matches shows a clear message | Search "xyzqwe" | A clear "no products found" message | A2, R8 | 9 | No, checked by hand |
+Riskiest first.
 
-## 8. What to automate, and why
-To be finished in the "Finish the test plan" block.
+| # | Risk | Likelihood | Impact | Why |
+|---|---|---|---|---|
+| 1 | The default price range hides products over 100 | High | High | Seen in exploration: 5 normal products, including both cordless drills, never appear when browsing. Lost sales on the most expensive items |
+| 2 | Sort by price in the wrong order, or directions swapped | Medium | High | A swap was reported on this site earlier in the course. Shoppers comparing prices would pick the wrong product |
+| 3 | The category filter shows wrong products or misses some | Medium | High | Ticking a main category sends 13 ids in one request, which is easy to get wrong |
+| 4 | Search and browsing apply filters differently | High | Medium | Seen in exploration: search shows products over 100, browsing doesn't |
+| 5 | Search misses matching products | Low | High | Search is the main way to find products, but it worked in exploration |
+| 6 | The edges of the price range are excluded | Medium | Medium | A product priced exactly at the edge would disappear |
+| 7 | Sort only applies to the current page | Medium | Medium | Results come 9 per page |
+| 8 | Paging skips or repeats products | Medium | Medium | The UI sends page=0 and the API answers with page 1 |
+| 9 | The "no results" message is missing or unclear | Medium | Low | Shoppers might think the site is broken |
+| 10 | Results are slow | Low | Medium | Out of scope, see Exclusions |
+| 11 | Rental or out-of-stock products shown wrongly | Low | Medium | Out of scope, see Exclusions |
 
-## 9. Test data
-No product counts or ids are hard-coded. Tests find their data at run time, for example taking a real product's price from the API before testing the price edge.
+## 5. Scenarios
 
-## 10. Entry and exit criteria
-To be finished in the "Finish the test plan" block.
+Type: P = positive, N = negative, B = boundary. Sources: R = brief, A = assumption, API docs = the Toolshop API documentation.
+No scenario uses a fixed product count or id. Each test finds its data from the API at run time.
+
+| ID | Risk | Type | Scenario | Steps | Expected result | Source | Automate? |
+|---|---|---|---|---|---|---|---|
+| S1 | 1 | P | Browsing with no filter shows the most expensive product | Ask the API for the most expensive in-stock, non-rental product in the catalogue. Open the home page without touching the slider. Sort Price (High - Low) | The top product shown is the same product as the API's most expensive one | A6, R6 | Yes, API and UI |
+| S2 | 1 | P | Browsing with no filter shows every product | Compare the total from browsing with the default filters against the total of in-stock, non-rental products | The totals are the same | A6, R6 | Yes, API |
+| S3 | 2 | P | Price Low - High sorts cheapest first | Sort by Price (Low - High) | Each price is the same as or higher than the one before | R5, A8 | Yes, API and UI |
+| S4 | 2 | P | Price High - Low sorts most expensive first | Sort by Price (High - Low) | Each price is the same as or lower than the one before | R5, A8 | Yes, API |
+| S5 | 2 | P | Name A - Z sorts alphabetically | Sort by Name (A - Z) | Each name comes at or after the one before, ignoring capital letters | R4, A8 | Yes, API |
+| S6 | 2 | P | Name Z - A sorts in reverse | Sort by Name (Z - A) | Each name comes at or before the one before, ignoring capital letters | R4, A8 | Yes, API |
+| S7 | 3 | P | One category shows only that category | Pick a subcategory from the API's category list. Filter by it | At least one product, and every product's category is the chosen one | R2 | Yes, API |
+| S8 | 3 | P | A main category includes its subcategories | Filter by a main category | Products from at least two of its subcategories appear, and none from outside it | A4 | Yes, API |
+| S9 | 3 | P | Two categories show products from either | Filter by two subcategories | Every product belongs to one of the two, and both are represented | A3 | Yes, API |
+| S10 | 4 | P | The price range applies to search | Search "drill" with a range of 1 to 100 | No product over 100 appears | A7 | Yes, API |
+| S11 | 4 | P | A category and a price range together | Filter by a subcategory and a range | Every product is in that category and inside the range | R2, R3, R6 | Yes, API |
+| S12 | 4 | P | Search and a category together | Search a term and filter by a category | Every product contains the term and is in that category | R1, R2, R6 | Yes, API |
+| S13 | 5 | P | Search matches part of a name | Search "ham" | At least one product, and every name contains "ham" | R1, A1 | Yes, API |
+| S14 | 5 | P | Search ignores capital letters | Search "hammer" and "HAMMER" | Both return the same products | A1 | Yes, API |
+| S15 | 5 | N | Search with no matches | Search "xyzqwe" | No products, and status 200, not an error | A2 | Yes, API |
+| S16 | 6 | B | A product exactly at the top edge is included | Take a real product's price from the API. Set the range's top to exactly that price | That product appears | A5 | Yes, API |
+| S17 | 6 | B | A product exactly at the bottom edge is included | Set the range's bottom to a real product's exact price | That product appears | A5 | Yes, API |
+| S18 | 6 | B | A range just below a product's price excludes it | Set the range's top to a product's price minus 0.01 | That product doesn't appear | R3 | Yes, API |
+| S19 | 6 | N | The lowest value is above the highest | Set a range of 100 to 10 | No products, or a clear error, not a server error (500) | R3, API docs | Yes, API |
+| S20 | 7 | P | Sort applies across pages | Sort Price (Low - High). Compare page 1 and page 2 | The last price on page 1 is the same as or lower than the first price on page 2 | A10 | Yes, API |
+| S21 | 8 | P | Paging doesn't repeat products | Request page 1 and page 2 | No product appears on both | R6 | Yes, API |
+| S22 | 8 | B | The last page | Request the last page from the API's last_page | It returns products, and the page after it returns none | API docs | Yes, API |
+| S23 | 9 | N | No matches shows a clear message | Search "xyzqwe" in the UI | A clear "no products found" message | A2, R8 | No, checked by hand |
+
+## 6. Test data and environment
+
+Environment:
+- UI: https://practicesoftwaretesting.com, standing in for release 2.4.
+- API: https://api.practicesoftwaretesting.com.
+- Browser: Chromium, run locally and in GitHub Actions CI.
+- Tools: Playwright with TypeScript for UI and API tests. DevTools for checking requests by hand.
+
+Test data:
+- The catalogue changes during the week, so no test hard-codes a product count, id, name or price.
+- Each test gets its data from the API at run time: categories from the category list, a real product's price for the edge tests, and the most expensive product for S1.
+- Search terms ("hammer", "ham", "xyzqwe") are inputs, not expected results. Expected results check the rule (every name contains the term), not a fixed list.
+- Tests only read data, so nothing needs cleaning up.
+
+## 7. Release criteria
+
+Ship if:
+- Every scenario for risks 1 to 5 passes.
+- No high-impact defect is open.
+
+Ship with known risks if:
+- Only medium or low-impact defects are open, each documented with evidence and a workaround.
+- Any assumption the product owner hasn't confirmed is named in the recommendation.
+
+Hold if any of these is true:
+- Products a shopper should see are hidden when browsing with no filter (S1 or S2 fails). That is the case on the live site today.
+- Sort by price puts products in the wrong order or swaps directions (S3 or S4 fails).
+- A category filter shows products from the wrong category (S7, S8 or S9 fails).
+- Search misses products that match (S13 or S14 fails).
+- Any search, filter or sort request returns a server error (500).
+
+The recommendation rests on the live site matching the release (A15). If that can't be confirmed, the recommendation will be conditional.
