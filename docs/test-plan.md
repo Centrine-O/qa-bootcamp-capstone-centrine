@@ -23,13 +23,12 @@ What will be tested:
 - Paging: no product skipped or repeated between pages (R6).
 - The "no results" message, checked by hand (R8).
 
-This covers ranked risks 1 to 9 (section 4).
+This covers ranked risks 1 to 10 (section 4), plus spaces, special characters and long searches, which the product owner's answers added.
 
 ## 2. Exclusions
 
 | Not tested | Why |
 |---|---|
-| Speed (risk 10) | "Quick" has no number yet. Response times seen during exploration (about 170 to 250 ms) will be reported, not tested |
 | Rental and out-of-stock products (risk 11) | Low likelihood, and the expected behaviour for out-of-stock products isn't defined |
 | Logging in, cart and checkout | Not part of this release |
 | Other browsers and phones | CI runs Chromium only, and three days isn't enough for cross-browser testing |
@@ -43,21 +42,23 @@ Checked against the product owner's answers on Thursday morning.
 
 | # | Assumption | Question |
 |---|---|---|
-| A1 | Search matches part of a name and ignores capital letters | Q1 |
-| A2 | No matches shows a clear "no products found" message. An empty search shows the full list | Q2 |
+| A1 | Search matches part of a name and ignores capital letters | Product owner's answers (Q1): confirmed |
+| A2 | No matches shows a clear "no products found" message. An empty search shows the full list | Product owner's answers (Q2): confirmed |
 | A3 | Ticking two categories shows products in either category | Q3 |
 | A4 | Ticking a main category includes all its subcategories | Q4 |
-| A5 | Both edges of the price range are included | Q5 |
+| A5 | Both edges of the price range are included | Product owner's answers (Q5): confirmed |
 | A6 | With no filter chosen, every in-stock, non-rental product is shown, whatever its price | Q6 |
-| A7 | The price range applies to search results the same way as to browsing | Q7 |
+| A7 | The price range applies to search results the same way as to browsing | Product owner's answers (Q7): confirmed |
 | A8 | There are four sort options: name A to Z and Z to A, price low to high and high to low | Q8 |
-| A9 | Products with the same price are ordered by name. Tests only check price order until confirmed | Q9 |
-| A10 | Sort applies across all pages | Q10 |
+| A9 | Products with the same price are ordered by name. Tests only check price order | Product owner: not decided, so I keep this assumption |
+| A10 | Sort applies across all pages | Product owner's answers (Q10): confirmed |
 | A11 | With no sort chosen, there's no set order, so order isn't checked | Q11 |
 | A12 | Rental products are left out. Out-of-stock products show with a label | Q12 |
-| A13 | "Quick" means results within 2 seconds | Q13 |
+| A13 | "Quick" means results within 2 seconds | Product owner's answers (Q13): confirmed |
 | A14 | "Easy to understand" means the search term, result count, active filters and a no-results message are visible | Q14 |
-| A15 | The release candidate behaves the same as the live site | Q15 |
+| A15 | The release candidate behaves the same as the live site | Q15, not answered |
+| A16 | A very long search (for example 300 characters) doesn't cause a server error | Product owner: maximum length not decided |
+| A17 | Mobile and accessibility are not checked in this release | Product owner: not decided for this release |
 
 ## 4. Risks
 
@@ -74,7 +75,7 @@ Riskiest first.
 | 7 | Sort only applies to the current page | Medium | Medium | Results come 9 per page |
 | 8 | Paging skips or repeats products | Medium | Medium | The UI sends page=0 and the API answers with page 1 |
 | 9 | The "no results" message is missing or unclear | Medium | Low | Shoppers might think the site is broken |
-| 10 | Results are slow | Low | Medium | Out of scope, see Exclusions |
+| 10 | Results are slow | Low | Medium | Now in scope: the product owner defined quick as about 2 seconds |
 | 11 | Rental or out-of-stock products shown wrongly | Low | Medium | Out of scope, see Exclusions |
 
 ## 5. Scenarios
@@ -107,6 +108,11 @@ No scenario uses a fixed product count or id. Each test finds its data from the 
 | S21 | 8 | P | Paging doesn't repeat products | Request page 1 and page 2 | No product appears on both | R6 | Yes, API |
 | S22 | 8 | B | The last page | Request the last page from the API's last_page | It returns products, and the page after it returns none | API docs | Yes, API |
 | S23 | 9 | N | No matches shows a clear message | Search "xyzqwe" in the UI | A clear "no products found" message | A2, R8 | No, checked by hand |
+| S24 | 5 | P | Spaces at the start and end are ignored | Search " hammer " and "hammer" | Both return the same products | Product owner's answers |
+| S25 | 5 | N | Special characters don't break search | Search ', %, & and <script> | Status 200, never a server error (500), and the page still shows results or a clear message | Product owner's answers |
+| S26 | 1 | P | An empty search shows the full catalogue | Search with an empty term | The same total as browsing the whole catalogue | Product owner's answers |
+| S27 | 10 | P | Search and filter results are quick | Time GET /products/search and GET /products | Each answers within 2 seconds | Product owner's answers |
+| S28 | 5 | B | A very long search doesn't break | Search a 300-character term | Status 200 or a clear error, never a server error (500) | A16 |
 
 ## 6. Test data and environment
 
@@ -140,3 +146,13 @@ Hold if any of these is true:
 - Any search, filter or sort request returns a server error (500).
 
 The recommendation rests on the live site matching the release (A15). If that can't be confirmed, the recommendation will be conditional.
+
+
+## Changes after the product owner's answers (Thursday)
+
+- A1, A2, A5, A7, A10 and A13 are confirmed by the product owner.
+- Risk 4 (search ignores the price range) is now a likely defect: the product owner says search, category and price filters all apply together.
+- Risk 1 (the default range hides products) is now a likely defect: the product owner says an empty search shows the full catalogue, so browsing with no filter should show every product too.
+- Speed (risk 10) moved into scope, since "quick" now means about 2 seconds (S27).
+- New scenarios from answers I didn't think to ask about: S24 (spaces), S25 (special characters), S26 (empty search) and S28 (long search, with assumption A16).
+- Still not decided, so the assumption stays: same-price order (A9), maximum search length (A16), mobile and accessibility (A17).
