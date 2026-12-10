@@ -25,3 +25,22 @@ export async function mostExpensiveProduct(request: APIRequestContext): Promise<
   expect(products.length).toBeGreaterThan(0);
   return products.reduce((max, product) => (product.price > max.price ? product : max));
 }
+
+// Reads every page of GET /products for the given parameters and returns all products in order.
+export async function allProducts(
+  request: APIRequestContext,
+  params: Record<string, string>,
+): Promise<Product[]> {
+  const products: Product[] = [];
+  let page = 1;
+  let lastPage = 1;
+  do {
+    const response = await request.get(`${API_URL}/products`, { params: { ...params, page: String(page) } });
+    expect(response.status(), `GET /products page ${page}`).toBe(200);
+    const body = await response.json();
+    products.push(...body.data);
+    lastPage = body.last_page;
+    page++;
+  } while (page <= lastPage);
+  return products;
+}
