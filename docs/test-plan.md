@@ -107,7 +107,7 @@ No scenario uses a fixed product count or id. Each test finds its data from the 
 | S20 | 7 | P | Sort applies across pages | Sort Price (Low - High). Compare page 1 and page 2 | The last price on page 1 is the same as or lower than the first price on page 2 | A10 | Yes, API |
 | S21 | 8 | P | Paging doesn't repeat products | Request page 1 and page 2 | No product appears on both | R6 | Yes, API |
 | S22 | 8 | B | The last page | Request the last page from the API's last_page | It returns products, and the page after it returns none | API docs | Yes, API |
-| S23 | 9 | N | No matches shows a clear message | Search "xyzqwe" in the UI | A clear "no products found" message | A2, R8 | No, checked by hand |
+| S23 | 9 | N | No matches shows a clear message | Search "xyzqwe" in the UI | A clear "no products found" message | A2, R8 | By hand: **PASS**. The page shows "Searched for: xyzqwe", "0 products found for 'xyzqwe'" and "There are no products found." Evidence: [screenshot](evidence/s23-no-results.png) |
 | S24 | 5 | P | Spaces at the start and end are ignored | Search " hammer " and "hammer" | Both return the same products | Product owner's answers |
 | S25 | 5 | N | Special characters don't break search | Search ', %, & and <script> | Status 200, never a server error (500), and the page still shows results or a clear message | Product owner's answers |
 | S26 | 1 | P | An empty search shows the full catalogue | Search with an empty term | The same total as browsing the whole catalogue | Product owner's answers |
@@ -156,3 +156,19 @@ The recommendation rests on the live site matching the release (A15). If that ca
 - Speed (risk 10) moved into scope, since "quick" now means about 2 seconds (S27).
 - New scenarios from answers I didn't think to ask about: S24 (spaces), S25 (special characters), S26 (empty search) and S28 (long search, with assumption A16).
 - Still not decided, so the assumption stays: same-price order (A9), maximum search length (A16), mobile and accessibility (A17).
+
+
+## Results (Friday)
+
+| Scenario | How | Result | Notes |
+|---|---|---|---|
+| S1: browsing High - Low shows the most expensive product | UI test | **FAIL** (known defect DEF-01) | Drawer Tool Cabinet (89.55) shown, not Workbench with Drawers (178.20). Failed 3 out of 3 |
+| S3: API sort price Low - High, all pages | API test | PASS | |
+| S4: API sort price High - Low, all pages | API test | PASS | Failed once, then 10 out of 10 passed. Treated as the catalogue changing mid-run |
+| S7: API filter by one category | API test | PASS | Picked Hammer at run time, 7 products, all in that category |
+| S10: API search with a price range | API test | **FAIL** (known defect DEF-02) | Search for "drill" with 1 to 100 returned Cordless Drill 20V (125.23) and 18V (119.24). Failed 3 out of 3 |
+| S14: API search ignores capital letters | API test | PASS | "HAMMER" returns the same products as "hammer" |
+| S24: API search ignores spaces at the start and end | API test | PASS | "  hammer  " returns the same products as "hammer" |
+| S23: no results shows a clear message | By hand | PASS | See the S23 row above |
+
+Defects: see [defects.md](defects.md).
