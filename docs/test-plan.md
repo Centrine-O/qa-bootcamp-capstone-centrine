@@ -172,3 +172,24 @@ The recommendation rests on the live site matching the release (A15). If that ca
 | S23: no results shows a clear message | By hand | PASS | See the S23 row above |
 
 Defects: see [defects.md](defects.md).
+
+
+## What was built (Friday)
+
+**Automated**
+
+- S1: tests/s1-browse-sort-price.spec.ts (UI, known defect DEF-01)
+- S3: tests/s3-s4-api-sort-price.spec.ts (API)
+- S4: tests/s3-s4-api-sort-price.spec.ts (API)
+- S7: tests/s7-api-category-filter.spec.ts (API)
+- S10: tests/s10-api-search-price-range.spec.ts (API, known defect DEF-02)
+- S14: tests/s14-s24-api-search-text.spec.ts (API)
+- S24: tests/s14-s24-api-search-text.spec.ts (API)
+
+**Tested by hand**
+
+- S23: No results message, PASS, evidence in docs/evidence/s23-no-results.png
+
+**Skipped** (not enough time in the capstone week. Ranked lower risk than the ones above)
+
+S2, S5, S6, S8, S9, S11, S12, S13, S15, S16, S17, S18, S19, S20, S21, S22, S25, S26, S27, S28
