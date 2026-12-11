@@ -6,10 +6,10 @@ This rests on the live practice site matching release 2.4 (assumption A15). That
 
 ## Evidence
 
-- 8 automated tests (UI and API) run in CI on every push. The latest run is green, with 2 known defects marked as expected failures.
-- Sort by price (S3, S4), category filter (S7) and search text handling (S14, S24) pass through the API, across every page of results.
-- No results message (S23) passes, tested by hand. Screenshot in `docs/evidence/`.
-- A fresh clone set up using only the README gave the same result as my laptop: 8 passed.
+- 8 automated tests ([tests folder](../tests)) (UI and API) run in CI on every push. The latest run is green, with 2 known defects marked as expected failures: [CI runs](https://github.com/Centrine-O/qa-bootcamp-capstone-centrine/actions).
+- Sort by price (S3, S4), category filter (S7) and search text handling (S14, S24) pass through the API, across every page of results ([results table](test-plan.md)).
+- No results message (S23) passes, tested by hand. [Screenshot](evidence/s23-no-results.png).
+- A fresh clone set up using only the README gave the same result as my laptop: 8 passed (screenshot submitted with the fresh-clone check).
 
 ## Release criteria
 
@@ -17,11 +17,11 @@ This rests on the live practice site matching release 2.4 (assumption A15). That
 
 | Criterion | Result | Evidence |
 |---|---|---|
-| Products are hidden when browsing with no filter (S1 or S2 fails) | **True: S1 fails.** S2 not run | DEF-01, `tests/s1-browse-sort-price.spec.ts`, failed 3 out of 3 |
-| Sort by price is in the wrong order or swaps directions (S3 or S4 fails) | Not true: S3 and S4 pass | `tests/s3-s4-api-sort-price.spec.ts` |
-| A category filter shows the wrong category (S7, S8 or S9 fails) | Not true for S7. S8 and S9 not run | `tests/s7-api-category-filter.spec.ts` |
-| Search misses matching products (S13 or S14 fails) | Not true for S14. S13 not run | `tests/s14-s24-api-search-text.spec.ts` |
-| Any search, filter or sort request returns a 500 | Not seen in any run | All API tests check for 200 |
+| Products are hidden when browsing with no filter (S1 or S2 fails) | **True: S1 fails.** S2 not run | DEF-01, [tests/s1-browse-sort-price.spec.ts](../tests/s1-browse-sort-price.spec.ts), failed 3 out of 3 |
+| Sort by price is in the wrong order or swaps directions (S3 or S4 fails) | Not true: S3 and S4 pass | [tests/s3-s4-api-sort-price.spec.ts](../tests/s3-s4-api-sort-price.spec.ts) |
+| A category filter shows the wrong category (S7, S8 or S9 fails) | Not true for S7. S8 and S9 not run | [tests/s7-api-category-filter.spec.ts](../tests/s7-api-category-filter.spec.ts) |
+| Search misses matching products (S13 or S14 fails) | Not true for S14. S13 not run | [tests/s14-s24-api-search-text.spec.ts](../tests/s14-s24-api-search-text.spec.ts) |
+| Any search, filter or sort request returns a 500 | Not seen in any run | The paging helper checks for 200 on every page it reads ([catalogue.ts](../tests/helpers/catalogue.ts)) |
 
 **Ship if**
 
@@ -39,15 +39,15 @@ This rests on the live practice site matching release 2.4 (assumption A15). That
 
 ## What I found
 
-- **DEF-01 (High):** browsing and sorting by price hides every product over 100, because the default price range is 1 to 100. The 5 most expensive products never show, and nothing tells the shopper they are filtered out. Workaround: move the price slider up to 200.
-- **DEF-02 (Medium):** search ignores the price range, so out-of-budget products show up.
+- **[DEF-01](defects.md) (High):** browsing and sorting by price hides every product over 100, because the default price range is 1 to 100. The 5 most expensive products never show, and nothing tells the shopper they are filtered out. Workaround: move the price slider up to 200.
+- **[DEF-02](defects.md) (Medium):** search ignores the price range, so out-of-budget products show up.
 - **Possible defect (Low, not confirmed):** choosing a sort before the first list loads can let the unsorted list replace the sorted one.
 
-Full reports are in `docs/defects.md`.
+Full reports are in [defects.md](defects.md).
 
 ## What I didn't test
 
-- S2, S8, S9 and S13, which are in the hold criteria, plus the other skipped scenarios in `docs/test-plan.md`
+- S2, S8, S9 and S13, which are in the hold criteria, plus the other skipped scenarios in [test-plan.md](test-plan.md)
 - Browsers other than Chromium, mobile and accessibility
 - Performance, security and load
 - Rental products, sort by name, and paging in the UI
